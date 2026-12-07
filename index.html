@@ -6,6 +6,38 @@
   <title>Msb-Academi | Çevrimiçi Eğitim, Sınav ve QR Sertifika Portalı</title>
   <meta name="description" content="Msb-Academi çevrimiçi eğitim, değerlendirme sınavı, katılım belgesi ve QR sertifika doğrulama platformu." />
 
+  <!-- =========================================================================
+       MSB-ACADEMI TEK DOSYA (index.html) KOD HARİTASI (CTRL + F İLE HIZLI BULMA)
+       =========================================================================
+       HTML BÖLÜMLERİ:
+       - BÖLÜM 1 : BİLDİRİM KUTUSU (TOAST)
+       - BÖLÜM 2 : SOL AÇILIR MENÜ (SIDEBAR - TÜM SEKMELER BURADA)
+       - BÖLÜM 3 : ÜST BAND (SADECE SOL MENÜ BUTONU, LOGO+İSİM VE KULLANICI GİRİŞİ)
+       - BÖLÜM 4 : REKLAM ALANI (ÜST BANT)
+       - BÖLÜM 5 : ANA SAYFA & EĞİTİMLER KATALOĞU + EĞİTİM DETAY + İLERİ SARMASIZ DERS ODASI
+       - BÖLÜM 6 : ÖNE ÇIKANLAR BÖLÜMÜ
+       - BÖLÜM 7 : PROFİLİM SEKMESİ
+       - BÖLÜM 8 : BELGELERİM SEKMESİ
+       - BÖLÜM 9 : BELGE DOĞRULAMA SEKMESİ
+       - BÖLÜM 10: TELEGRAM API İLETİŞİM VE KATILIM BAŞVURUSU ALANI
+       - BÖLÜM 11: SIKÇA SORULAN SORULAR (SSS) ALANI
+       - BÖLÜM 12: YÖNETİCİ PANELİ (1'DEN 12'YE SIRALI TÜM YÖNETİM ARAÇLARI)
+       - BÖLÜM 13: MODALLAR (KULLANICI GİRİŞİ, YÖNETİCİ ŞİFRE, SUPABASE, SINAV, SERTİFİKA)
+
+       JAVASCRIPT FONKSİYON GRUPLARI (<script> İÇİNDE):
+       - GRUP A : TEMEL AYARLAR (SUPABASE, YÖNETİCİ ŞİFRESİ, TELEGRAM BOT TOKEN & CHAT ID)
+       - GRUP B : YARDIMCI FONKSİYONLAR (T.C. DOĞRULAMA, TARİH, GÜVENLİ METİN, BİLDİRİM, TELEGRAM)
+       - GRUP C : SOL MENÜ VE SAYFA / SEKME GEÇİŞLERİ (navigateView)
+       - GRUP D : KULLANICI GİRİŞİ, PROFİL GÜNCELLEME, YÖNETİCİ ŞİFRE VE SUPABASE AYARLARI
+       - GRUP E : EĞİTİM LİSTESİ, KATEGORİ FİLTRELEME VE EĞİTİM DETAY EKRANI
+       - GRUP F : İLERİ SARMASIZ VİDEO OYNATICI (YOUTUBE + MP4) VE DERS TAMAMLAMA
+       - GRUP G : SINAV SİSTEMİ, PUANLAMA, SERTİFİKA ÜRETİMİ VE QR BELGE DOĞRULAMA
+       - GRUP H : TELEGRAM İLETİŞİM FORMU, REKLAMLAR, ÖNE ÇIKANLAR VE SSS GÖRÜNTÜLEME
+       - GRUP I : YÖNETİCİ PANELİ İŞLEMLERİ (1-12 TÜM EKLEME / DÜZENLEME / SİLME / PDF ÇIKTILARI)
+       - GRUP J : SAYFA İLK AÇILIŞ (DOMContentLoaded)
+       ========================================================================= -->
+
+  <!-- YAZI TİPLERİ VE HARİCİ KÜTÜPHANELER (TAILWIND CSS, SUPABASE, YOUTUBE API, FONT AWESOME) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,6 +47,7 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
+  <!-- ÖZEL STİLLER: SERTİFİKA ÇERÇEVESİ VE YAZDIRMA (PDF) KURALLARI -->
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -24,6 +57,7 @@
     .cert-font-serif {
       font-family: 'Cinzel', Georgia, serif;
     }
+    /* Sertifika / Katılım Belgesi Resmi Çerçevesi */
     .cert-frame {
       border: 6px solid #1e3a8a;
       outline: 2px solid #d97706;
@@ -33,6 +67,7 @@
         radial-gradient(circle at bottom left, rgba(30, 58, 138, 0.07), transparent 45%),
         #fffdf9;
     }
+    /* Yazdır / PDF Alırken Sadece Belge Alanını Göster */
     @media print {
       body * {
         visibility: hidden !important;
@@ -59,15 +94,24 @@
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
 
-  <!-- BİLDİRİM TOAST -->
+  <!-- =========================================================================
+       BÖLÜM 1: BİLDİRİM KUTUSU (TOAST)
+       İşlevi: Sağ alt köşede başarılı/hatalı işlem uyarılarını gösterir.
+       ========================================================================= -->
   <div id="toast-box" role="status" aria-live="polite"
     class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-xl text-sm font-semibold bg-slate-900 text-white no-print"></div>
 
-  <!-- SOL KAYAN MENÜ -->
+  <!-- =========================================================================
+       BÖLÜM 2: SOL AÇILIR MENÜ (SIDEBAR)
+       İşlevi: Anasayfa, Eğitimler, Öne Çıkanlar, Profilim, Belgelerim,
+               Belge Doğrulama, SSS, Telegram İletişim, Veritabanı ve Yönetici Paneli
+               sekmelerinin tamamını barındırır.
+       ========================================================================= -->
   <div id="sidebar-backdrop" onclick="closeSidebar()" class="fixed inset-0 z-40 hidden bg-slate-950/60 no-print"></div>
   <aside id="sidebar-drawer" aria-label="Ana Menü"
     class="fixed top-0 left-0 z-50 h-full w-72 max-w-[85vw] -translate-x-full bg-slate-900 text-white shadow-2xl transition-transform duration-200 flex flex-col justify-between no-print">
     <div class="p-5 space-y-5 overflow-y-auto">
+      <!-- Menü Üst Logo ve Kapat Butonu -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-4">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-lg bg-amber-400 text-slate-950 font-black flex items-center justify-center shrink-0">
@@ -83,11 +127,13 @@
         </button>
       </div>
 
+      <!-- Aktif Kullanıcı Bilgi Kartı -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 text-xs space-y-1">
         <div class="text-slate-400">Aktif Kullanıcı</div>
         <div id="sidebar-student-status" class="font-bold text-amber-300 truncate">Giriş yapılmadı</div>
       </div>
 
+      <!-- Tüm Sekme Bağlantıları -->
       <nav class="space-y-1 text-sm font-semibold">
         <button type="button" onclick="closeSidebar(); navigateView('home')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-left">
           <i class="fa-solid fa-house w-4 text-amber-400"></i> Ana Sayfa
@@ -125,6 +171,7 @@
       </nav>
     </div>
 
+    <!-- Sol Menü Alt Giriş / Çıkış Butonları -->
     <div class="p-4 border-t border-slate-800 space-y-2 text-xs">
       <button type="button" onclick="closeSidebar(); openStudentModal()" class="w-full py-2.5 rounded-lg bg-blue-700 hover:bg-blue-600 font-bold text-white">
         Kullanıcı Girişi
@@ -135,13 +182,21 @@
     </div>
   </aside>
 
-  <!-- ÜST BAND: SADECE SOL MENÜ BUTONU, LOGO + İSİM VE KULLANICI GİRİŞİ -->
+  <!-- =========================================================================
+       BÖLÜM 3: ÜST BAND (HEADER)
+       İşlevi: İsteğiniz doğrultusunda üst bantta SADECE:
+               1) Sol menü açma butonu
+               2) Logo + Msb-Academi ismi
+               3) Kullanıcı Girişi butonu yer alır.
+       ========================================================================= -->
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
+        <!-- Sol Menü Butonu -->
         <button type="button" onclick="openSidebar()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-white shrink-0" aria-label="Menüyü Aç">
           <i class="fa-solid fa-bars text-base"></i>
         </button>
+        <!-- Logo ve İsim -->
         <button type="button" onclick="navigateView('home')" class="flex items-center gap-2.5 text-left min-w-0">
           <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-base shadow shrink-0">
             <i class="fa-solid fa-graduation-cap"></i>
@@ -150,20 +205,29 @@
         </button>
       </div>
 
+      <!-- Kullanıcı Girişi Butonu -->
       <button type="button" id="btn-header-student-login" onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs sm:text-sm font-bold shrink-0">
         Kullanıcı Girişi
       </button>
     </div>
   </header>
 
-  <!-- ANA İÇERİK -->
+  <!-- ANA İÇERİK KAPSAYICISI -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
 
-    <!-- ÜST REKLAM BANDI -->
+    <!-- =======================================================================
+         BÖLÜM 4: REKLAM ALANI (ÜST BANT)
+         İşlevi: Yönetici panelinden eklenen reklamları sütun ve boyut ayarına göre gösterir.
+         ======================================================================= -->
     <div id="ad-slot-top" class="hidden no-print"></div>
 
-    <!-- EĞİTİMLER / KATALOG / DETAY / DERS ODASI -->
+    <!-- =======================================================================
+         BÖLÜM 5: EĞİTİMLER LİSTESİ, EĞİTİM DETAYI VE İLERİ SARMASIZ DERS ODASI
+         İşlevi: Ana sayfada eğitimleri listeler, kategori filtreler, kurs detayını
+                 açar ve video bitmeden tamamlandı butonu aktif olmayan ders odasını çalıştırır.
+         ======================================================================= -->
     <section id="tab-catalog" class="space-y-6">
+      <!-- Başlık ve Kategori Filtre Butonları -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div>
           <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Eğitimler</h1>
@@ -172,6 +236,7 @@
         <div id="category-chips-box" class="flex flex-wrap gap-1.5"></div>
       </div>
 
+      <!-- Eğitim Kartları Listesi -->
       <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
       <!-- EĞİTİM DETAY PANELİ -->
@@ -191,25 +256,30 @@
               <p id="detail-description" class="text-sm text-slate-600 leading-relaxed mt-2"></p>
             </div>
 
+            <!-- Eğitim Kaynakları ve Materyalleri -->
             <div id="detail-resources-box" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
               <div class="text-xs font-extrabold text-slate-800">Eğitim Kaynakları ve Materyaller</div>
               <div id="detail-resources-list" class="text-xs text-blue-900 space-y-1"></div>
             </div>
 
+            <!-- Günlük Ders Limit Uyarısı -->
             <div id="daily-limit-warning" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs sm:text-sm font-semibold text-amber-950">
               Bugünkü ders tamamlama limitinize ulaştınız. Kalan derslere yarın devam edebilirsiniz.
             </div>
 
+            <!-- Ders Müfredatı -->
             <div class="space-y-2 pt-2">
               <h3 class="font-extrabold text-sm text-slate-800">Ders Müfredatı</h3>
               <div id="detail-lessons-list" class="space-y-2"></div>
             </div>
           </div>
 
+          <!-- Sağ Bilgi Kutusu ve İşlem Butonları -->
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-4 h-fit">
             <h3 class="font-extrabold text-sm text-slate-900">Eğitim ve Belge Özeti</h3>
             <div class="space-y-2 text-xs">
               <div class="flex justify-between gap-2"><span class="text-slate-500">Kategori:</span><strong id="detail-category"></strong></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-500">Erişim Türü:</span><strong id="detail-audience"></strong></div>
               <div class="flex justify-between gap-2"><span class="text-slate-500">Belge Türü:</span><strong id="detail-doc-type"></strong></div>
               <div class="flex justify-between gap-2"><span class="text-slate-500">Günlük Kota:</span><strong id="detail-daily-limit"></strong></div>
               <div class="flex justify-between gap-2"><span class="text-slate-500">Geçme Notu:</span><strong id="detail-pass-score"></strong></div>
@@ -231,7 +301,7 @@
         </div>
       </div>
 
-      <!-- DERS ODASI (İLERİ SARMASIZ VİDEO + METİN + ÖNCEKİ/SONRAKİ) -->
+      <!-- DERS ODASI (İLERİ SARMASIZ VİDEO + METİN + ÖNCEKİ/SONRAKİ BUTONLARI) -->
       <div id="classroom-panel" class="hidden bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
           <div>
@@ -248,20 +318,23 @@
 
         <h3 id="classroom-lesson-title" class="text-lg font-extrabold text-slate-900"></h3>
 
+        <!-- İleri Sarmasız Video Alanı -->
         <div id="classroom-video-box" class="hidden space-y-2">
           <div id="classroom-video-container" class="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-slate-200 relative">
             <div id="yt-player-target" class="w-full h-full"></div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span id="video-watch-status" class="font-bold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-              İleri sarma kapalı • Video tamamlandığında eğitim/ders tamamlandı butonu aktif olur
+              İleri sarma kapalı • Video bitince "Eğitim / Ders Tamamlandı" butonu aktif olur
             </span>
             <span id="video-progress-label" class="font-mono font-bold text-slate-600">İzlenen: %0</span>
           </div>
         </div>
 
+        <!-- Ders Metni -->
         <div id="classroom-text-content" class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line bg-slate-50 p-5 rounded-2xl border border-slate-200"></div>
 
+        <!-- Önceki / Sonraki Ders ve Eğitim Tamamlandı Butonları -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
           <div class="flex items-center gap-2">
             <button type="button" id="btn-prev-lesson" onclick="goToAdjacentLesson(-1)" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 text-xs font-bold disabled:opacity-40">
@@ -273,13 +346,16 @@
           </div>
           <button type="button" id="btn-complete-lesson" onclick="completeCurrentLesson()"
             class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-300 disabled:text-slate-500 text-white text-xs font-extrabold">
-            Eğitimi / Dersi Tamamlandı İşaretle
+            Eğitim / Ders Tamamlandı
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ÖNE ÇIKANLAR BÖLÜMÜ (ANASAYFA VE ÖNE ÇIKANLAR SEKMESİNDE GÖRÜNÜR) -->
+    <!-- =======================================================================
+         BÖLÜM 6: ÖNE ÇIKANLAR ALANI
+         İşlevi: Yönetici panelinin 12. bölümünden eklenen öne çıkan duyuru/içerikleri gösterir.
+         ======================================================================= -->
     <section id="section-highlights" class="space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Öne Çıkanlar</h2>
@@ -287,7 +363,11 @@
       <div id="highlights-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- PROFİLİM -->
+    <!-- =======================================================================
+         BÖLÜM 7: PROFİLİM SEKMESİ
+         İşlevi: Giriş yapan kullanıcının iletişim (e-posta, telefon) ve ad/unvan
+                 bilgilerini güncellemesini sağlar.
+         ======================================================================= -->
     <section id="tab-profile" class="hidden max-w-3xl mx-auto space-y-6">
       <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
         <h2 class="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">Profilim</h2>
@@ -317,13 +397,16 @@
             </div>
           </div>
           <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm">
-            Kaydet
+            Bilgileri Kaydet
           </button>
         </form>
       </div>
     </section>
 
-    <!-- BELGELERİM -->
+    <!-- =======================================================================
+         BÖLÜM 8: BELGELERİM SEKMESİ
+         İşlevi: Kullanıcının sınavını geçtiği eğitimlere ait belgeleri listeler.
+         ======================================================================= -->
     <section id="tab-my-certs" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
         <h2 class="text-lg font-extrabold text-slate-900">Belgelerim</h2>
@@ -332,7 +415,10 @@
       <div id="my-certs-list" class="space-y-3"></div>
     </section>
 
-    <!-- BELGE DOĞRULAMA -->
+    <!-- =======================================================================
+         BÖLÜM 9: BELGE DOĞRULAMA SEKMESİ
+         İşlevi: Belge numarası veya QR kodu ile belgenin geçerliliğini sorgular.
+         ======================================================================= -->
     <section id="tab-verify" class="hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 max-w-2xl mx-auto">
         <h2 class="text-lg font-extrabold text-slate-900">Belge Doğrulama</h2>
@@ -344,12 +430,16 @@
       </div>
     </section>
 
-    <!-- TELEGRAM İLETİŞİM & BAŞVURU ALANI (ANASAYFA VE İLETİŞİM SEKMESİNDE) -->
+    <!-- =======================================================================
+         BÖLÜM 10: TELEGRAM API İLETİŞİM VE KATILIM BAŞVURUSU ALANI
+         İşlevi: Ana sayfada ve İletişim sekmesinde görünür. Mesajı hem Supabase
+                 support_messages tablosuna hem de Telegram Bot API'ye iletir.
+         ======================================================================= -->
     <section id="section-contact" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Telegram İletişim ve Katılım Başvurusu</h2>
-          <p class="text-xs text-slate-500">Başvuru veya sorularınız Telegram üzerinden ve yönetici panelinde anında görünür.</p>
+          <p class="text-xs text-slate-500">Başvuru veya sorularınız Telegram API ile doğrudan yöneticiye ve panele iletilir.</p>
         </div>
         <span id="tg-status-label" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Kontrol ediliyor...</span>
       </div>
@@ -362,39 +452,63 @@
         </div>
         <textarea id="contact-message" rows="3" placeholder="Katılım başvurunuz veya sorunuz *" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
         <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
-          Telegram ve Panele Gönder
+          <i class="fa-solid fa-paper-plane mr-1"></i> Telegram ve Panele Gönder
         </button>
       </form>
     </section>
 
-    <!-- SSS ALANI (ANASAYFA VE SSS SEKMESİNDE) -->
+    <!-- =======================================================================
+         BÖLÜM 11: SIKÇA SORULAN SORULAR (SSS) ALANI
+         İşlevi: Ana sayfada ve SSS sekmesinde açılır/kapanır soruları gösterir.
+         ======================================================================= -->
     <section id="section-faq" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
       <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Sıkça Sorulan Sorular (SSS)</h2>
       <div id="faq-accordion-list" class="space-y-2"></div>
     </section>
 
-    <!-- YÖNETİCİ PANELİ (İSTENEN SIRALAMA İLE) -->
+    <!-- =======================================================================
+         BÖLÜM 12: YÖNETİCİ PANELİ (İSTEDİĞİNİZ SIRALAMA İLE 1'DEN 12'YE)
+         1. Reklam Ekleme Alanı
+         2. T.C. / Sicil Ekleme ve Onaylama Kısmı
+         3. Gelen Katılım Başvuruları ve Sorular
+         4. Eğitim Kategori Ekleme / Silme Alanı
+         5. Eğitime Girebilecek İzinli Sicil No Yönetimi (Tekli & 100+ Toplu)
+         6. Hangi Eğitime Kim Katılmış (20'şerli Gruplama, Filtreler & PDF Çizelge)
+         7. Yeni Eğitim / Kurs ve Belge Tasarımı Ekle (Resim, Metin, Kaynak, Sertifika)
+         8. Kursa Ders Ekle (YouTube + Metin)
+         9. Sınav Sorusu Ekleme & Sınav Kağıdı PDF Çıktısı
+         10. Eğitim / Sertifika Ayarları Düzenleme, Ders/Video ve Soru Silme
+         11. SSS Soru Ekleme / Silme Kısmı
+         12. Öne Çıkanlar İçerik Ekleme / Silme Kısmı
+         ======================================================================= -->
     <section id="tab-admin" class="hidden space-y-6">
       <div class="bg-slate-900 text-white rounded-2xl p-5 shadow flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-extrabold">Msb-Academi Yönetici Paneli</h2>
-          <p class="text-xs text-slate-300">Tüm yönetim araçları tek panelde</p>
+          <p class="text-xs text-slate-300">Tüm yönetim modülleri sırasıyla aşağıdadır</p>
         </div>
         <button type="button" onclick="lockAdmin()" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-white text-xs font-bold">
           Paneli Kilitle
         </button>
       </div>
 
-      <!-- 1. REKLAM EKLEME ALANI -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <!-- YÖNETİM 1: REKLAM EKLEME ALANI -->
+      <div id="adm-block-1" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-extrabold text-base text-slate-900">1. Reklam Ekleme Alanı</h3>
           <div class="flex items-center gap-2 text-xs">
-            <label class="font-bold">Sütun:</label>
+            <label class="font-bold">Yan Yana Sütun:</label>
             <select id="admin-ad-cols" onchange="saveAdLayoutSettings()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3" selected>3</option>
+              <option value="1">1 Sütun</option>
+              <option value="2">2 Sütun</option>
+              <option value="3" selected>3 Sütun</option>
+              <option value="4">4 Sütun</option>
+            </select>
+            <label class="font-bold ml-1">Boyut:</label>
+            <select id="admin-ad-size" onchange="saveAdLayoutSettings()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold">
+              <option value="sm">Küçük</option>
+              <option value="md" selected>Orta</option>
+              <option value="lg">Büyük</option>
             </select>
           </div>
         </div>
@@ -407,25 +521,48 @@
         <div id="admin-ads-list" class="space-y-2"></div>
       </div>
 
-      <!-- 2. T.C. / SİCİL EKLEME ONAYLAMA & İZİNLİ SİCİL NO YÖNETİMİ (TEKLİ & 100+ TOPLU) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-extrabold text-base text-slate-900">2. T.C. / Sicil Ekleme, Onaylama ve İzinli Sicil No Yönetimi (Tekli &amp; 100+ Toplu)</h3>
-          <button type="button" onclick="exportAllowedStudentsTxt()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">TXT İndir</button>
-        </div>
-
+      <!-- YÖNETİM 2: T.C. / SİCİL EKLEME VE ONAYLAMA KISMI -->
+      <div id="adm-block-2" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h3 class="font-extrabold text-base text-slate-900">2. T.C. / Sicil Ekleme ve Onaylama Kısmı</h3>
         <form onsubmit="addAllowedStudent(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
           <select id="allow-type" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm">
-            <option value="corporate">Kurumsal (Sicil)</option>
-            <option value="civil">Sivil (T.C.)</option>
+            <option value="corporate">Kurumsal (Sicil No)</option>
+            <option value="civil">Sivil (T.C. Kimlik No)</option>
           </select>
           <input type="text" id="allow-sicil" placeholder="T.C. veya Sicil No *" required class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm uppercase" />
           <input type="text" id="allow-name" placeholder="Ad Soyad *" required class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
           <input type="text" id="allow-rank" placeholder="Unvan / Rütbe" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs sm:text-sm font-bold">Ekle &amp; Onayla</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold">Ekle ve Onayla</button>
         </form>
+      </div>
 
-        <div class="space-y-2 pt-2 border-t border-slate-100">
+      <!-- YÖNETİM 3: GELEN KATILIM BAŞVURULARI VE SORULAR -->
+      <div id="adm-block-3" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-base text-slate-900">3. Gelen Katılım Başvuruları ve Sorular</h3>
+        <div id="admin-messages-list" class="space-y-2"></div>
+      </div>
+
+      <!-- YÖNETİM 4: EĞİTİM KATEGORİ EKLEME / SİLME ALANI -->
+      <div id="adm-block-4" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h3 class="font-extrabold text-base text-slate-900">4. Eğitim Kategori Ekleme / Silme Alanı</h3>
+        <form onsubmit="addCategory(event)" class="flex gap-2">
+          <input type="text" id="admin-new-category" placeholder="Yeni eğitim kategorisi adı" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Kategori Ekle</button>
+        </form>
+        <div id="admin-categories-list" class="space-y-2"></div>
+      </div>
+
+      <!-- YÖNETİM 5: EĞİTİME GİREBİLECEK İZİNLİ SİCİL NO YÖNETİMİ (TEKLİ & 100+ TOPLU) -->
+      <div id="adm-block-5" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-base text-slate-900">5. Eğitime Girebilecek İzinli Sicil No Yönetimi (Tekli &amp; 100+ Toplu)</h3>
+          <div class="flex items-center gap-2">
+            <input type="text" id="filter-allow-search" oninput="renderAdminAllowed()" placeholder="Listede ara..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+            <button type="button" onclick="exportAllowedStudentsTxt()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">TXT İndir</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
           <label for="bulk-allow-textarea" class="block text-xs font-bold text-slate-700">
             100+ Toplu Sicil / T.C. Ekleme (Her satıra: <code class="bg-slate-100 px-1.5 py-0.5 rounded">SİCİL_VEYA_TC; Ad Soyad; Rütbe/Unvan; corporate/civil</code>)
           </label>
@@ -436,34 +573,19 @@
           </button>
         </div>
 
-        <div id="admin-allowed-list" class="space-y-2 pt-2"></div>
+        <div id="admin-allowed-list" class="space-y-2 pt-2 max-h-80 overflow-y-auto"></div>
       </div>
 
-      <!-- 3. GELEN KATILIM BAŞVURULARI VE SORULAR -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-        <h3 class="font-extrabold text-base text-slate-900">3. Gelen Katılım Başvuruları ve Sorular</h3>
-        <div id="admin-messages-list" class="space-y-2"></div>
-      </div>
-
-      <!-- 4. EĞİTİM KATEGORİ EKLEME SİLME ALANI -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <h3 class="font-extrabold text-base text-slate-900">4. Eğitim Kategori Ekleme / Silme Alanı</h3>
-        <form onsubmit="addCategory(event)" class="flex gap-2">
-          <input type="text" id="admin-new-category" placeholder="Yeni eğitim kategorisi" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Kategori Ekle</button>
-        </form>
-        <div id="admin-categories-list" class="space-y-2"></div>
-      </div>
-
-      <!-- 5. HANGİ EĞİTİME KİM KATILMIŞ (20'ŞERLİ GRUPLAMA, FİLTRELEME & PDF) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <!-- YÖNETİM 6: HANGİ EĞİTİME KİM KATILMIŞ (20'ŞERLİ GRUPLAMA, FİLTRELER & PDF ÇİZELGE) -->
+      <div id="adm-block-6" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-extrabold text-base text-slate-900">5. Hangi Eğitime Kim Katılmış (İlerleme, İletişim &amp; Belge Takibi)</h3>
+          <h3 class="font-extrabold text-base text-slate-900">6. Hangi Eğitime Kim Katılmış (İlerleme, İletişim &amp; Belge Takibi)</h3>
           <button type="button" onclick="printAttendanceReportPdf()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">
-            <i class="fa-solid fa-file-pdf mr-1"></i> PDF Çizelge Yazdır
+            <i class="fa-solid fa-file-pdf mr-1"></i> PDF Çizelge Yazdır (İmzalı)
           </button>
         </div>
 
+        <!-- Filtreleme Alanları -->
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <select id="filter-track-course" onchange="trackingPage = 1; renderAdminTrackingTable()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
             <option value="ALL">Tüm Eğitimler</option>
@@ -478,6 +600,7 @@
             class="px-3 py-2 rounded-xl border border-slate-300" />
         </div>
 
+        <!-- Katılımcı Takip Tablosu -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -488,58 +611,67 @@
                 <th class="p-3">Eğitim</th>
                 <th class="p-3 text-center">İlerleme</th>
                 <th class="p-3 text-center">Durum</th>
-                <th class="p-3">Belge No</th>
+                <th class="p-3">Belge No / İşlem</th>
               </tr>
             </thead>
             <tbody id="admin-tracking-tbody"></tbody>
           </table>
         </div>
 
+        <!-- 20'şerli Grup Sayfalama Barı -->
         <div id="tracking-pagination-bar" class="flex items-center justify-between pt-2 text-xs"></div>
       </div>
 
-      <!-- 6. YENİ EĞİTİM / KURS VE BELGE TASARIMI EKLE + AYAR DÜZENLEME / SİLME -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <!-- YÖNETİM 7: YENİ EĞİTİM / KURS VE BELGE TASARIMI EKLE -->
+      <div id="adm-block-7" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-base text-slate-900">6. Yeni Eğitim / Kurs ve Belge Tasarımı Ekle &amp; Düzenle</h3>
+          <h3 class="font-extrabold text-base text-slate-900">7. Yeni Eğitim / Kurs ve Belge Tasarımı Ekle</h3>
           <button type="button" onclick="resetCourseForm()" class="text-xs font-bold text-slate-600 hover:underline">Formu Temizle</button>
         </div>
 
         <form id="admin-course-form" onsubmit="saveCourseForAdmin(event)" class="space-y-4">
           <input type="hidden" id="admin-course-id" />
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <input type="text" id="admin-course-title" placeholder="Eğitim / Kurs Adı *" required class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
             <select id="admin-course-category" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm"></select>
+            <select id="admin-course-audience" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold">
+              <option value="all">Herkese Açık (Sicil + T.C.)</option>
+              <option value="corporate">Kurumsal (Sadece Sicil)</option>
+              <option value="civil">Sivil (Sadece T.C.)</option>
+            </select>
             <input type="text" id="admin-course-doctype" value="Eğitim Sertifikası" placeholder="Verilecek Belge Türü" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
           </div>
 
           <textarea id="admin-course-desc" rows="2" placeholder="Eğitim metni ve açıklaması" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm"></textarea>
 
+          <!-- Resim Ekleme, Kaynak Ekleme, Günlük Limit ve Geçme Notu -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input type="url" id="admin-course-cover" placeholder="Eğitim / Resim URL" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+            <input type="url" id="admin-course-cover" placeholder="Resim URL (Kapak / Sertifika Görseli)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
             <input type="text" id="admin-course-resources" placeholder="Kaynaklar (virgülle ayırın: PDF/Link)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
             <input type="number" id="admin-course-limit" value="5" min="1" placeholder="Günlük Ders Limiti" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
             <input type="number" id="admin-course-pass" value="70" min="1" max="100" placeholder="Geçme Notu (%)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
-            <input type="text" id="admin-cert-org-top" value="Msb-Academi" placeholder="Belge Kurum Adı" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
-            <input type="text" id="admin-cert-heading" placeholder="Belge Başlığı" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
-            <input type="text" id="admin-cert-signer" value="Msb-Academi Yönetimi" placeholder="Belge İmza / Makam" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
-            <input type="text" id="admin-cert-body" placeholder="Sertifika Metni ({AD_SOYAD}, {EGITIM_ADI}, {TARIH})" class="sm:col-span-3 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+          <!-- Verilecek Sertifika Tasarım Özellikleri -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs font-extrabold text-slate-800">Verilecek Sertifika / Belge Tasarım Özellikleri</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="admin-cert-org-top" value="Msb-Academi" placeholder="Belge Kurum Üst Başlığı" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+              <input type="text" id="admin-cert-heading" placeholder="Belge Ana Başlığı (Örn: BAŞARI SERTİFİKASI)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+              <input type="text" id="admin-cert-signer" value="Msb-Academi Yönetimi" placeholder="Belge İmza / Makam Adı" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+              <input type="text" id="admin-cert-body" placeholder="Sertifika Metni (Değişkenler: {AD_SOYAD}, {EGITIM_ADI}, {TARIH})" class="sm:col-span-3 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            </div>
           </div>
 
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold">
             Eğitim ve Belge Tasarımını Kaydet
           </button>
         </form>
-
-        <div id="admin-courses-list" class="space-y-2 pt-3 border-t border-slate-100"></div>
       </div>
 
-      <!-- 7. KURSA DERS EKLE (YOUTUBE + METİN) & DERS/VİDEO SİL -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <h3 class="font-extrabold text-base text-slate-900">7. Kursa Ders Ekle (YouTube + Metin) ve Ders / Video Sil</h3>
+      <!-- YÖNETİM 8: KURSA DERS EKLE (YOUTUBE + METİN) -->
+      <div id="adm-block-8" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h3 class="font-extrabold text-base text-slate-900">8. Kursa Ders Ekle (YouTube + Metin)</h3>
         <form onsubmit="addLessonForAdmin(event)" class="space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select id="admin-lesson-course" onchange="loadAdminCourseLessons(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm"></select>
@@ -550,16 +682,20 @@
           <textarea id="admin-lesson-content" rows="3" placeholder="Ders metni / eğitim notu" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm"></textarea>
           <button type="submit" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold">Dersi Kursa Ekle</button>
         </form>
-        <div id="admin-lessons-list" class="space-y-2 pt-2"></div>
       </div>
 
-      <!-- 8. SINAV SORUSU EKLE / SİL & SINAV KAĞIDI PDF ÇIKTISI -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <!-- YÖNETİM 9: SINAV SORUSU EKLEME & SINAV KAĞIDI PDF ÇIKTISI -->
+      <div id="adm-block-9" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-extrabold text-base text-slate-900">8. Sınav Sorusu Ekle / Sil ve Sınav Kağıdı PDF</h3>
-          <button type="button" onclick="printExamSheetPdf()" class="px-4 py-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">
-            <i class="fa-solid fa-print mr-1"></i> Sınav Kağıdı PDF Çıktısı Al
-          </button>
+          <h3 class="font-extrabold text-base text-slate-900">9. Sınav Sorusu Ekleme ve Sınav Kağıdı PDF Çıktısı</h3>
+          <div class="flex gap-2">
+            <button type="button" onclick="printExamSheetPdf(false)" class="px-3.5 py-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">
+              <i class="fa-solid fa-print mr-1"></i> Sınav Kağıdı PDF
+            </button>
+            <button type="button" onclick="printExamSheetPdf(true)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+              <i class="fa-solid fa-key mr-1"></i> Cevap Anahtarlı PDF
+            </button>
+          </div>
         </div>
 
         <form onsubmit="addQuestionForAdmin(event)" class="space-y-2.5">
@@ -582,12 +718,34 @@
             <button type="submit" class="ml-auto px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Soru Ekle</button>
           </div>
         </form>
-        <div id="admin-questions-list" class="space-y-2 pt-2"></div>
       </div>
 
-      <!-- 9. SSS SORU EKLEME SİLME -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <h3 class="font-extrabold text-base text-slate-900">9. SSS Soru Ekleme / Silme</h3>
+      <!-- YÖNETİM 10: EĞİTİM / SERTİFİKA AYARLARI DÜZENLEME, DERS/VİDEO VE SORU SİLME -->
+      <div id="adm-block-10" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <h3 class="font-extrabold text-base text-slate-900">10. Eğitim / Sertifika Ayarları Düzenleme, Ders/Video ve Soru Silme</h3>
+
+        <!-- Kayıtlı Eğitimler Listesi (Düzenle / Sil) -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-700">Kayıtlı Eğitimler (Düzenlemek için "Düzenle"ye basın, yukarıdaki 7. forma yüklenir)</div>
+          <div id="admin-courses-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Seçili Eğitimin Ders / Videoları (Silme) -->
+        <div class="space-y-2 pt-3 border-t border-slate-100">
+          <div class="text-xs font-extrabold text-slate-700">Seçili Eğitimin Ders ve Videoları</div>
+          <div id="admin-lessons-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Seçili Eğitimin Sınav Soruları (Silme) -->
+        <div class="space-y-2 pt-3 border-t border-slate-100">
+          <div class="text-xs font-extrabold text-slate-700">Seçili Eğitimin Sınav Soruları</div>
+          <div id="admin-questions-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- YÖNETİM 11: SSS SORU EKLEME / SİLME KISMI -->
+      <div id="adm-block-11" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h3 class="font-extrabold text-base text-slate-900">11. SSS Soru Ekleme / Silme Kısmı</h3>
         <form onsubmit="addFaq(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <input type="text" id="admin-faq-q" placeholder="Soru *" required class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
           <input type="text" id="admin-faq-a" placeholder="Cevap *" required class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
@@ -596,9 +754,9 @@
         <div id="admin-faq-list" class="space-y-2"></div>
       </div>
 
-      <!-- 10. ÖNE ÇIKANLAR İÇERİK EKLEME / SİLME -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <h3 class="font-extrabold text-base text-slate-900">10. Öne Çıkanlar İçerik Ekleme / Silme</h3>
+      <!-- YÖNETİM 12: ÖNE ÇIKANLAR İÇERİK EKLEME KISMI -->
+      <div id="adm-block-12" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h3 class="font-extrabold text-base text-slate-900">12. Öne Çıkanlar İçerik Ekleme / Silme Kısmı</h3>
         <form onsubmit="addHighlight(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
           <input type="text" id="admin-hl-title" placeholder="Öne Çıkan Başlık *" required class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
           <input type="text" id="admin-hl-desc" placeholder="Kısa Açıklama *" required class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
@@ -611,6 +769,7 @@
 
   </main>
 
+  <!-- ALT BİLGİ (FOOTER) -->
   <footer class="bg-slate-900 text-slate-400 text-xs py-5 px-4 mt-10 no-print">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <span>Msb-Academi</span>
@@ -618,7 +777,16 @@
     </div>
   </footer>
 
-  <!-- KULLANICI GİRİŞ MODALI -->
+  <!-- =========================================================================
+       BÖLÜM 13: MODALLAR (AÇILIR PENCERELER)
+       1) Kullanıcı Giriş Modalı (Sicil No / 11 Haneli T.C.)
+       2) Yönetici Şifre Modalı
+       3) Supabase Veritabanı Ayar Modalı
+       4) Değerlendirme Sınavı Modalı
+       5) Sertifika / Katılım Belgesi Görüntüleme ve Yazdırma Modalı
+       ========================================================================= -->
+
+  <!-- 13.1 KULLANICI GİRİŞ MODALI -->
   <div id="student-login-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -653,7 +821,7 @@
     </div>
   </div>
 
-  <!-- YÖNETİCİ ŞİFRE MODALI -->
+  <!-- 13.2 YÖNETİCİ ŞİFRE MODALI -->
   <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -670,7 +838,7 @@
     </div>
   </div>
 
-  <!-- SUPABASE BAĞLANTI MODALI -->
+  <!-- 13.3 SUPABASE BAĞLANTI MODALI -->
   <div id="config-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -694,7 +862,7 @@
     </div>
   </div>
 
-  <!-- SINAV MODALI -->
+  <!-- 13.4 SINAV MODALI -->
   <div id="quiz-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -714,7 +882,7 @@
     </div>
   </div>
 
-  <!-- BELGE / SERTİFİKA MODALI -->
+  <!-- 13.5 BELGE / SERTİFİKA MODALI -->
   <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
     <div id="print-document-sheet" class="cert-frame rounded-3xl max-w-3xl w-full p-6 sm:p-8 my-8 space-y-6">
       <div class="flex items-start justify-between gap-4 border-b border-slate-300 pb-4">
@@ -754,20 +922,21 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       JAVASCRIPT UYGULAMA MANTIĞI (TÜM FONKSİYONLAR AÇIKLAMALI)
+       ========================================================================= -->
   <script>
-    // =========================================================
-    // AYARLAR (TELEGRAM BOT TOKEN, CHAT ID VE YÖNETİCİ ŞİFRESİ)
-    // =========================================================
-    // 1. SUPABASE AYARLARI
-    const DEFAULT_SB_URL = 'https://ihcsdndxmxafafdqkpap.supabase.co';
-    const DEFAULT_SB_KEY = 'sb_publishable_yOYQ53T5tj9mY9ScnpHCGQ_6Pv-m0tV';
-    // 2. YÖNETİCİ ŞİFRESİ
-    const DEFAULT_ADMIN_PASS = '194639bbb';
-    // 3. SADECE İZİNLİ T.C.'LER GİREBİLSİN Mİ? (true = evet, false = herkes)
-    const REQUIRE_ALLOWLIST = true;
-    // 4. TELEGRAM BİLDİRİM AYARLARI
-    const TG_BOT_TOKEN = '9238868792:AAEpLAt6GUgBhkQazWEnjKyo_Ews1bcnchY';
-    const TG_CHAT_ID = '6080654699';
+    // =========================================================================
+    // GRUP A: TEMEL AYARLAR VE GLOBAL DEĞİŞKENLER
+    // Burayı düzenleyerek Supabase bağlantısını, yönetici şifresini veya
+    // Telegram Bot Token / Chat ID bilgilerini değiştirebilirsiniz.
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = 'https://ihcsdndxmxafafdqkpap.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_yOYQ53T5tj9mY9ScnpHCGQ_6Pv-m0tV';
+    const DEFAULT_ADMIN_PASS = '123456';
+    const TG_BOT_TOKEN = ''; // Telegram @BotFather'dan aldığınız Bot Token'ı buraya yazın
+    const TG_CHAT_ID = '';   // Bildirimlerin gideceği Telegram Chat ID'yi buraya yazın
+    const REQUIRE_ALLOWLIST = true; // true: Sadece izin listesindeki Sicil/T.C. girebilir
 
     let sb = null;
     let courses = [];
@@ -785,16 +954,21 @@
     let adminUnlocked = false;
     let selectedCategory = 'ALL';
     let trackingPage = 1;
-    const TRACKING_PAGE_SIZE = 20;
+    const TRACKING_PAGE_SIZE = 20; // Katılımcı listesinde 20'şerli gruplama boyutu
     let student = JSON.parse(localStorage.getItem('msa_student') || 'null');
 
-    // İleri sarma engelli video izleme durumu
+    // İleri sarma engelli video izleme takip değişkenleri
     let lessonVideoCompleted = false;
     let maxWatchedRatio = 0;
     let ytPlayer = null;
     let ytWatchTimer = null;
     let lastKnownTime = 0;
 
+    // =========================================================================
+    // GRUP B: YARDIMCI FONKSİYONLAR (BAĞLANTI, DOĞRULAMA, BİLDİRİM, TELEGRAM)
+    // =========================================================================
+
+    // FONKSİYON: Kayıtlı Supabase URL ve anahtarını getirir.
     function getSavedSupabaseConfig() {
       return {
         url: (localStorage.getItem('msa_sb_url') || DEFAULT_SUPABASE_URL || '').trim(),
@@ -802,16 +976,19 @@
       };
     }
 
+    // FONKSİYON: Supabase istemcisini başlatır (sb değişkenini hazırlar).
     function initSupabaseClient() {
       const { url, key } = getSavedSupabaseConfig();
       sb = (window.supabase && url && key) ? window.supabase.createClient(url, key) : null;
       return sb;
     }
 
+    // FONKSİYON: Sicil veya T.C. numarasındaki boşlukları temizler ve büyük harfe çevirir.
     function normalizeSicil(val) {
       return String(val ?? '').trim().toUpperCase();
     }
 
+    // FONKSİYON: Girilen 11 haneli numaranın geçerli bir T.C. Kimlik No olup olmadığını kontrol eder.
     function isValidTcKimlik(tc) {
       const clean = String(tc ?? '').replace(/\D/g, '');
       if (!/^[1-9][0-9]{10}$/.test(clean)) return false;
@@ -822,11 +999,13 @@
       return (d.slice(0, 10).reduce((a, b) => a + b, 0) % 10) === d[10];
     }
 
+    // FONKSİYON: Bugünün tarihini YYYY-AA-GG formatında döndürür (günlük ders kotası için).
     function todayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    // FONKSİYON: HTML karakterlerini güvenli hale getirir (XSS koruması).
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -836,6 +1015,7 @@
         .replace(/'/g, '&#39;');
     }
 
+    // FONKSİYON: onclick içindeki metin parametrelerini güvenli hale getirir.
     function escapeJs(str) {
       return String(str ?? '')
         .replace(/\\/g, '\\\\')
@@ -845,6 +1025,7 @@
         .replace(/\r/g, '');
     }
 
+    // FONKSİYON: Sağ alt köşede bilgi veya hata bildirimi gösterir.
     function showToast(msg, isError = false) {
       const box = document.getElementById('toast-box');
       if (!box) return;
@@ -857,6 +1038,7 @@
       window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
     }
 
+    // FONKSİYON: İletişim kutusundaki Telegram API durum etiketini günceller.
     function renderTelegramStatus() {
       const el = document.getElementById('tg-status-label');
       if (!el) return;
@@ -864,11 +1046,12 @@
         el.textContent = 'Telegram API Aktif';
         el.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
       } else {
-        el.textContent = 'Telegram Token / Chat ID Girilmedi';
+        el.textContent = 'Telegram Token / Chat ID Bekleniyor';
         el.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
       }
     }
 
+    // FONKSİYON: Telegram Bot API üzerinden yöneticiye anlık bildirim mesajı gönderir.
     async function notifyTelegram(text) {
       if (!TG_BOT_TOKEN.trim() || !TG_CHAT_ID.trim() || !text) return false;
       try {
@@ -884,19 +1067,23 @@
       }
     }
 
-    // =========================================================
-    // MENÜ & GÖRÜNÜM YÖNETİMİ
-    // =========================================================
+    // =========================================================================
+    // GRUP C: SOL MENÜ VE SAYFA / SEKME GEÇİŞLERİ
+    // =========================================================================
+
+    // FONKSİYON: Sol kayan menüyü açar.
     function openSidebar() {
       document.getElementById('sidebar-drawer')?.classList.remove('-translate-x-full');
       document.getElementById('sidebar-backdrop')?.classList.remove('hidden');
     }
 
+    // FONKSİYON: Sol kayan menüyü kapatır.
     function closeSidebar() {
       document.getElementById('sidebar-drawer')?.classList.add('-translate-x-full');
       document.getElementById('sidebar-backdrop')?.classList.add('hidden');
     }
 
+    // FONKSİYON: Menüden seçilen bölüme (Ana Sayfa, Eğitimler, SSS, Yönetim vb.) geçiş yapar.
     function navigateView(view) {
       const allSections = [
         'tab-catalog',
@@ -951,9 +1138,11 @@
       }
     }
 
-    // =========================================================
-    // KULLANICI GİRİŞ / PROFİL / YÖNETİCİ / BAĞLANTI
-    // =========================================================
+    // =========================================================================
+    // GRUP D: KULLANICI GİRİŞİ, PROFİL, YÖNETİCİ ŞİFRE VE SUPABASE AYARLARI
+    // =========================================================================
+
+    // FONKSİYON: Kullanıcı giriş modalını açar.
     function openStudentModal() {
       if (student) {
         document.getElementById('login-type-select').value = student.user_type || 'corporate';
@@ -964,10 +1153,12 @@
       document.getElementById('student-login-modal')?.classList.remove('hidden');
     }
 
+    // FONKSİYON: Kullanıcı giriş modalını kapatır.
     function closeStudentModal() {
       document.getElementById('student-login-modal')?.classList.add('hidden');
     }
 
+    // FONKSİYON: Üst bant ve sol menüdeki aktif kullanıcı adını günceller.
     function refreshStudentUI() {
       const sideStatus = document.getElementById('sidebar-student-status');
       const headerBtn = document.getElementById('btn-header-student-login');
@@ -983,6 +1174,7 @@
       logoutBtn?.classList.toggle('hidden', !isLogged);
     }
 
+    // FONKSİYON: Sicil No veya 11 haneli T.C. Kimlik No ile kullanıcı girişini doğrular.
     async function submitStudentLogin(e) {
       e.preventDefault();
       const userType = document.getElementById('login-type-select').value;
@@ -997,8 +1189,8 @@
 
       if (REQUIRE_ALLOWLIST && sb) {
         const { data, error } = await sb.from('allowed_students').select('*').eq('sicil_no', sicilNo).maybeSingle();
-        if (error || !data) {
-          return showToast('Bu T.C. / Sicil izin listesinde bulunamadı.', true);
+        if (error || !data || data.is_active === false) {
+          return showToast('Bu T.C. / Sicil izin listesinde bulunamadı veya pasif durumda.', true);
         }
         student = {
           sicil_no: sicilNo,
@@ -1019,6 +1211,7 @@
       if (currentCourse) selectCourse(currentCourse.id);
     }
 
+    // FONKSİYON: Kullanıcı oturumunu kapatır.
     function logoutStudent() {
       student = null;
       localStorage.removeItem('msa_student');
@@ -1027,6 +1220,7 @@
       navigateView('home');
     }
 
+    // FONKSİYON: Profilim formunu mevcut kullanıcı bilgileriyle doldurur.
     function fillProfileForm() {
       if (!student) return;
       document.getElementById('prf-sicil').value = student.sicil_no || '';
@@ -1036,6 +1230,7 @@
       document.getElementById('prf-phone').value = student.phone || '';
     }
 
+    // FONKSİYON: Profilim sekmesindeki değişiklikleri kaydeder.
     async function updateProfileDetails(e) {
       e.preventDefault();
       if (!student) return;
@@ -1053,9 +1248,10 @@
           phone: student.phone
         }).eq('sicil_no', student.sicil_no);
       }
-      showToast('Profil kaydedildi.');
+      showToast('Profil bilgileri kaydedildi.');
     }
 
+    // FONKSİYON: Veritabanı (Supabase) ayar modalını açar.
     function openConfigModal() {
       const { url, key } = getSavedSupabaseConfig();
       document.getElementById('cfg-url').value = url;
@@ -1063,10 +1259,12 @@
       document.getElementById('config-modal')?.classList.remove('hidden');
     }
 
+    // FONKSİYON: Veritabanı ayar modalını kapatır.
     function closeConfigModal() {
       document.getElementById('config-modal')?.classList.add('hidden');
     }
 
+    // FONKSİYON: Yeni Supabase URL ve Key ayarlarını kaydedip verileri yeniden yükler.
     async function saveSupabaseConfig(e) {
       e.preventDefault();
       localStorage.setItem('msa_sb_url', document.getElementById('cfg-url').value.trim());
@@ -1074,23 +1272,27 @@
       initSupabaseClient();
       closeConfigModal();
       await bootstrapAppData();
-      showToast('Bağlantı kaydedildi.');
+      showToast('Veritabanı bağlantısı kaydedildi.');
     }
 
+    // FONKSİYON: Yönetici paneline erişim kontrolü yapar.
     function openAdminAccess() {
       if (adminUnlocked) return navigateView('admin');
       openAdminLoginModal();
     }
 
+    // FONKSİYON: Yönetici şifre modalını açar.
     function openAdminLoginModal() {
       document.getElementById('admin-password').value = '';
       document.getElementById('admin-login-modal')?.classList.remove('hidden');
     }
 
+    // FONKSİYON: Yönetici şifre modalını kapatır.
     function closeAdminLoginModal() {
       document.getElementById('admin-login-modal')?.classList.add('hidden');
     }
 
+    // FONKSİYON: Girilen yönetici şifresini doğrular.
     function verifyAdminPassword(e) {
       e.preventDefault();
       if (document.getElementById('admin-password').value !== DEFAULT_ADMIN_PASS) {
@@ -1102,15 +1304,18 @@
       showToast('Yönetici paneli açıldı.');
     }
 
+    // FONKSİYON: Yönetici panelini kilitler ve ana sayfaya döner.
     function lockAdmin() {
       adminUnlocked = false;
       navigateView('home');
       showToast('Yönetici paneli kilitlendi.');
     }
 
-    // =========================================================
-    // VERİ YÜKLEME, EĞİTİMLER, İLERİ SARMASIZ DERS ODASI
-    // =========================================================
+    // =========================================================================
+    // GRUP E: EĞİTİM LİSTESİ, KATEGORİ FİLTRELEME VE EĞİTİM DETAY EKRANI
+    // =========================================================================
+
+    // FONKSİYON: Sayfa açılışında Supabase üzerinden eğitim, kategori, SSS, öne çıkanlar ve reklamları çeker.
     async function bootstrapAppData() {
       initSupabaseClient();
       renderTelegramStatus();
@@ -1142,6 +1347,7 @@
       renderAds();
     }
 
+    // FONKSİYON: Eğitimler üzerindeki kategori filtre butonlarını çizer.
     function renderCategoryChips() {
       const box = document.getElementById('category-chips-box');
       if (!box) return;
@@ -1153,12 +1359,14 @@
       box.innerHTML = allBtn + items;
     }
 
+    // FONKSİYON: Seçilen kategoriye göre eğitim kartlarını filtreler.
     function filterByCategory(cat) {
       selectedCategory = cat;
       renderCategoryChips();
       renderCoursesGrid();
     }
 
+    // FONKSİYON: Ana sayfadaki eğitim kartlarını ekrana basar.
     function renderCoursesGrid() {
       const grid = document.getElementById('courses-grid');
       if (!grid) return;
@@ -1167,17 +1375,18 @@
         grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Henüz eğitim bulunmuyor.</div>`;
         return;
       }
-      grid.innerHTML = list.map(c => `
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between">
+      grid.innerHTML = list.map(c => {
+        const audBadge = c.audience_type === 'corporate' ? 'Kurumsal (Sicil)' : c.audience_type === 'civil' ? 'Sivil (T.C.)' : 'Herkese Açık';
+        return `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between">
           <div>
             ${c.cover_image_url
               ? `<img src="${escapeHtml(c.cover_image_url)}" alt="${escapeHtml(c.title)}" class="w-full h-40 object-cover border-b border-slate-200" />`
               : `<div class="h-32 bg-gradient-to-r from-slate-900 to-blue-900 flex items-center justify-center text-amber-300 text-2xl"><i class="fa-solid fa-graduation-cap"></i></div>`
             }
             <div class="p-5 space-y-2">
-              <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold">
                 <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900">${escapeHtml(c.category || 'Genel')}</span>
-                <span class="text-slate-500">${escapeHtml(c.certificate_type || 'Sertifika')}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${audBadge}</span>
               </div>
               <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(c.title)}</h3>
               <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(c.description || '')}</p>
@@ -1188,13 +1397,23 @@
               Eğitime Git
             </button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
+    // FONKSİYON: Seçilen eğitimin detaylarını, müfredatını, kaynaklarını ve kullanıcı ilerlemesini açar.
     async function selectCourse(courseId) {
       const course = courses.find(x => String(x.id) === String(courseId));
       if (!course || !sb) return;
+
+      // Sivil / Kurumsal hedef kitle kontrolü
+      if (student && course.audience_type === 'corporate' && student.user_type === 'civil') {
+        return showToast('Bu eğitim yalnızca kurumsal (Sicil No) katılımcılara açıktır.', true);
+      }
+      if (student && course.audience_type === 'civil' && student.user_type === 'corporate') {
+        return showToast('Bu eğitim yalnızca sivil (T.C. Kimlik No) katılımcılara açıktır.', true);
+      }
+
       currentCourse = course;
 
       const { data: lessons } = await sb.from('lessons').select('*').eq('course_id', course.id).order('order_no', { ascending: true });
@@ -1225,6 +1444,7 @@
       document.getElementById('detail-title').textContent = course.title;
       document.getElementById('detail-description').textContent = course.description || '';
       document.getElementById('detail-category').textContent = course.category || 'Genel';
+      document.getElementById('detail-audience').textContent = course.audience_type === 'corporate' ? 'Kurumsal (Sicil)' : course.audience_type === 'civil' ? 'Sivil (T.C.)' : 'Herkese Açık';
       document.getElementById('detail-doc-type').textContent = course.certificate_type || 'Sertifika';
       document.getElementById('detail-daily-limit').textContent = `${todayCount} / ${limit} Ders`;
       document.getElementById('detail-pass-score').textContent = `%${course.passing_score || 70}`;
@@ -1259,18 +1479,25 @@
       document.getElementById('btn-view-cert').classList.toggle('hidden', !currentProgress?.passed);
     }
 
+    // FONKSİYON: Eğitim detay ekranını kapatıp eğitim kartlarına döner.
     function closeCourseDetail() {
       stopVideoWatchers();
       document.getElementById('course-detail-panel')?.classList.add('hidden');
       document.getElementById('courses-grid')?.classList.remove('hidden');
     }
 
+    // =========================================================================
+    // GRUP F: İLERİ SARMASIZ VİDEO OYNATICI VE DERS ODASI
+    // =========================================================================
+
+    // FONKSİYON: YouTube linkinden 11 karakterlik video ID'sini ayrıştırır.
     function extractYouTubeId(url) {
       if (!url) return '';
       const m = String(url).match(/(?:v=|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
       return m ? m[1] : '';
     }
 
+    // FONKSİYON: Açık video zamanlayıcılarını ve oynatıcıyı temizler.
     function stopVideoWatchers() {
       clearInterval(ytWatchTimer);
       ytWatchTimer = null;
@@ -1280,15 +1507,17 @@
       ytPlayer = null;
     }
 
+    // FONKSİYON: Video izlenme durumuna göre "Eğitim / Ders Tamamlandı" butonunu aktif/pasif yapar.
     function updateCompleteButtonState() {
       const btn = document.getElementById('btn-complete-lesson');
       if (!btn) return;
       btn.disabled = !lessonVideoCompleted;
       btn.textContent = lessonVideoCompleted
-        ? 'Eğitimi / Dersi Tamamlandı İşaretle'
-        : 'Video Bitene Kadar Bekleyin...';
+        ? 'Eğitim / Ders Tamamlandı'
+        : 'Video Bitince Aktif Olur...';
     }
 
+    // FONKSİYON: Ders odasını açar.
     function openClassroom() {
       if (!student) return openStudentModal();
       if (!currentLessons.length) return showToast('Bu eğitimde henüz ders yok.', true);
@@ -1298,12 +1527,14 @@
       renderLessonAtIndex();
     }
 
+    // FONKSİYON: Ders odasını kapatıp eğitim detayına döner.
     function closeClassroom() {
       stopVideoWatchers();
       document.getElementById('classroom-panel')?.classList.add('hidden');
       selectCourse(currentCourse.id);
     }
 
+    // FONKSİYON: Önceki veya Sonraki derse geçiş yapar.
     function goToAdjacentLesson(delta) {
       const next = currentLessonIndex + delta;
       if (next >= 0 && next < currentLessons.length) {
@@ -1312,6 +1543,7 @@
       }
     }
 
+    // FONKSİYON: Aktif dersi yükler ve ileri sarmasız video oynatıcıyı başlatır.
     function renderLessonAtIndex() {
       stopVideoWatchers();
       const lesson = currentLessons[currentLessonIndex];
@@ -1362,10 +1594,10 @@
             if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
             const cur = ytPlayer.getCurrentTime() || 0;
             const dur = ytPlayer.getDuration() || 0;
-            // İleri sarma engeli: 2.5 saniyeden fazla ileri atlamayı geri al
+            // İleri sarma engeli: Kullanıcı videoyu ileri sararsa eski saniyeye geri çeker
             if (cur > lastKnownTime + 2.5 && !lessonVideoCompleted) {
               ytPlayer.seekTo(lastKnownTime, true);
-              showToast('İleri sarma devre dışıdır.', true);
+              showToast('İleri sarma kapalıdır. Lütfen videoyu sırayla izleyin.', true);
               return;
             }
             lastKnownTime = cur;
@@ -1389,7 +1621,7 @@
         vid.addEventListener('seeking', () => {
           if (!lessonVideoCompleted && vid.currentTime > lastKnownTime + 1.5) {
             vid.currentTime = lastKnownTime;
-            showToast('İleri sarma devre dışıdır.', true);
+            showToast('İleri sarma kapalıdır.', true);
           }
         });
         vid.addEventListener('timeupdate', () => {
@@ -1410,6 +1642,7 @@
       }
     }
 
+    // FONKSİYON: Video bittikten sonra dersi tamamlandı olarak veritabanına kaydeder.
     async function completeCurrentLesson() {
       if (!lessonVideoCompleted) {
         return showToast('Önce videoyu sonuna kadar izleyin.', true);
@@ -1441,9 +1674,9 @@
       };
 
       const { data, error } = await sb.from('user_progress').upsert(payload, { onConflict: 'course_id,sicil_no' }).select().maybeSingle();
-      if (error) return showToast('Kaydedilemedi.', true);
+      if (error) return showToast(`Kaydedilemedi: ${error.message}`, true);
       currentProgress = data || payload;
-      showToast('Ders tamamlandı.');
+      showToast('Eğitim / ders tamamlandı.');
       if (currentLessonIndex < currentLessons.length - 1) {
         currentLessonIndex++;
         renderLessonAtIndex();
@@ -1452,9 +1685,11 @@
       }
     }
 
-    // =========================================================
-    // SINAV & BELGE
-    // =========================================================
+    // =========================================================================
+    // GRUP G: SINAV, SERTİFİKA ÜRETİMİ, BELGELERİM VE QR BELGE DOĞRULAMA
+    // =========================================================================
+
+    // FONKSİYON: Eğitimin sınav sorularını çekip sınav modalını açar.
     async function openQuizModal() {
       if (!student || !currentCourse || !sb) return;
       const { data: qs } = await sb.from('quiz_questions').select('*').eq('course_id', currentCourse.id);
@@ -1480,10 +1715,12 @@
       document.getElementById('quiz-modal')?.classList.remove('hidden');
     }
 
+    // FONKSİYON: Sınav modalını kapatır.
     function closeQuizModal() {
       document.getElementById('quiz-modal')?.classList.add('hidden');
     }
 
+    // FONKSİYON: Sınav cevaplarını değerlendirir, başarılıysa belge numarası üretip Telegram bildirimi atar.
     async function submitQuiz(e) {
       e.preventDefault();
       const list = window.__currentQuizQuestions || [];
@@ -1521,7 +1758,7 @@
       selectCourse(currentCourse.id);
 
       if (passed) {
-        showToast(`Başarılı! Puanınız: %${score}`);
+        showToast(`Tebrikler! Sınav puanınız: %${score}`);
         await notifyTelegram(`🏅 Yeni Belge Oluşturuldu\nAd Soyad: ${student.full_name}\nSicil/TC: ${student.sicil_no}\nEğitim: ${currentCourse.title}\nBelge No: ${certNo}`);
         openCertificateForCurrentCourse();
       } else {
@@ -1529,11 +1766,13 @@
       }
     }
 
+    // FONKSİYON: Mevcut eğitimin belgesini modalda açar.
     function openCertificateForCurrentCourse() {
       if (!currentCourse || !currentProgress?.certificate_no) return;
       renderCertificateModal(currentCourse, currentProgress);
     }
 
+    // FONKSİYON: Sertifika / Katılım Belgesi tasarımını değişkenlerle doldurup QR kodunu oluşturur.
     function renderCertificateModal(course, prog) {
       const verifyUrl = `${location.origin}${location.pathname}?cert=${encodeURIComponent(prog.certificate_no)}`;
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(verifyUrl)}`;
@@ -1555,10 +1794,12 @@
       document.getElementById('certificate-modal')?.classList.remove('hidden');
     }
 
+    // FONKSİYON: Sertifika modalını kapatır.
     function closeCertificateModal() {
       document.getElementById('certificate-modal')?.classList.add('hidden');
     }
 
+    // FONKSİYON: Giriş yapan kullanıcının kazandığı tüm belgeleri "Belgelerim" sekmesinde listeler.
     async function loadMyCertificates() {
       const box = document.getElementById('my-certs-list');
       if (!box) return;
@@ -1585,6 +1826,7 @@
       }).join('');
     }
 
+    // FONKSİYON: Belge numarasına göre kayıtlı sertifikayı açar.
     async function openSavedCertByNo(certNo) {
       if (!sb) return;
       const { data: prog } = await sb.from('user_progress').select('*').eq('certificate_no', certNo).maybeSingle();
@@ -1593,6 +1835,7 @@
       renderCertificateModal(c, prog);
     }
 
+    // FONKSİYON: Girilen belge numarasının geçerliliğini sorgular.
     async function verifyCertificate(e) {
       if (e) e.preventDefault();
       const certNo = normalizeSicil(document.getElementById('verify-cert-input').value);
@@ -1601,7 +1844,7 @@
       const { data } = await sb.from('user_progress').select('*').eq('certificate_no', certNo).maybeSingle();
       box.classList.remove('hidden');
       if (!data || !data.passed || data.is_valid === false) {
-        box.innerHTML = `<div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold">Belge doğrulanamadı veya geçersiz.</div>`;
+        box.innerHTML = `<div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold">Belge doğrulanamadı veya iptal edilmiş.</div>`;
         return;
       }
       const c = courses.find(x => String(x.id) === String(data.course_id));
@@ -1613,12 +1856,14 @@
       </div>`;
     }
 
-    // =========================================================
-    // TELEGRAM İLETİŞİM, SSS, ÖNE ÇIKANLAR & YÖNETİCİ PANELİ
-    // =========================================================
+    // =========================================================================
+    // GRUP H: TELEGRAM İLETİŞİM FORMU, REKLAM, ÖNE ÇIKANLAR VE SSS GÖRÜNTÜLEME
+    // =========================================================================
+
+    // FONKSİYON: İletişim/Başvuru formunu veritabanına kaydeder ve Telegram API'ye gönderir.
     async function submitSupportMessage(e) {
       e.preventDefault();
-      if (!sb) return showToast('Supabase bağlantısı yok.', true);
+      if (!sb) return showToast('Veritabanı bağlantısı yok.', true);
       const fullName = document.getElementById('contact-name').value.trim();
       const sicilNo = normalizeSicil(document.getElementById('contact-sicil').value);
       const rank = document.getElementById('contact-rank').value.trim();
@@ -1631,18 +1876,21 @@
         message,
         status: 'Bekliyor'
       });
-      if (error) return showToast('Gönderilemedi.', true);
+      if (error) return showToast(`Gönderilemedi: ${error.message}`, true);
 
       await notifyTelegram(`📩 Yeni Başvuru / Soru\nAd Soyad: ${fullName}\nSicil/TC: ${sicilNo || '-'}\nUnvan: ${rank || '-'}\nMesaj: ${message}`);
       e.target.reset();
-      showToast('Mesajınız gönderildi.');
+      showToast('Başvurunuz ve mesajınız iletildi.');
     }
 
+    // FONKSİYON: Yönetici panelinden eklenen reklamları sütun ve boyut ayarına göre çizer.
     function renderAds() {
       const slot = document.getElementById('ad-slot-top');
       if (!slot) return;
       const cols = localStorage.getItem('msa_ad_cols') || '3';
-      const gridClass = cols === '1' ? 'grid-cols-1' : cols === '2' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3';
+      const size = localStorage.getItem('msa_ad_size') || 'md';
+      const gridClass = cols === '1' ? 'grid-cols-1' : cols === '2' ? 'grid-cols-1 md:grid-cols-2' : cols === '4' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 md:grid-cols-3';
+      const imgClass = size === 'sm' ? 'h-20' : size === 'lg' ? 'h-48' : 'h-32';
       if (!ads.length) {
         slot.classList.add('hidden');
         slot.innerHTML = '';
@@ -1652,17 +1900,20 @@
       slot.innerHTML = ads.map(a => `
         <a href="${escapeHtml(a.target_url || '#')}" ${a.target_url ? 'target="_blank" rel="noopener"' : ''}
           class="block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-          ${a.image_url ? `<img src="${escapeHtml(a.image_url)}" alt="${escapeHtml(a.title)}" class="w-full h-32 object-cover" />` : `<div class="h-24 bg-slate-900 text-amber-300 flex items-center justify-center font-extrabold text-sm px-4">${escapeHtml(a.title)}</div>`}
+          ${a.image_url ? `<img src="${escapeHtml(a.image_url)}" alt="${escapeHtml(a.title)}" class="w-full ${imgClass} object-cover" />` : `<div class="h-24 bg-slate-900 text-amber-300 flex items-center justify-center font-extrabold text-sm px-4">${escapeHtml(a.title)}</div>`}
           <div class="p-3 text-xs font-bold text-slate-800 truncate">${escapeHtml(a.title)}</div>
         </a>
       `).join('');
     }
 
+    // FONKSİYON: Reklam sütun ve boyut ayarını kaydeder.
     function saveAdLayoutSettings() {
       localStorage.setItem('msa_ad_cols', document.getElementById('admin-ad-cols')?.value || '3');
+      localStorage.setItem('msa_ad_size', document.getElementById('admin-ad-size')?.value || 'md');
       renderAds();
     }
 
+    // FONKSİYON: Öne Çıkanlar kartlarını ana sayfaya çizer.
     function renderHighlights() {
       const grid = document.getElementById('highlights-grid');
       if (!grid) return;
@@ -1681,6 +1932,7 @@
       `).join('');
     }
 
+    // FONKSİYON: Sıkça Sorulan Sorular (SSS) akordiyonunu çizer.
     function renderFaqs() {
       const box = document.getElementById('faq-accordion-list');
       if (!box) return;
@@ -1696,6 +1948,11 @@
       `).join('');
     }
 
+    // =========================================================================
+    // GRUP I: YÖNETİCİ PANELİ İŞLEMLERİ (1'DEN 12'YE TÜM MODÜLLER)
+    // =========================================================================
+
+    // FONKSİYON: Yönetici paneli açıldığında tüm tabloları ve listeleri veritabanından yeniler.
     async function loadAdminAll() {
       if (!sb) return;
       const [cRes, catRes, faqRes, hlRes, adRes, allRes, msgRes, trRes] = await Promise.all([
@@ -1729,6 +1986,7 @@
       renderAdminHighlights();
     }
 
+    // FONKSİYON: Yönetici panelindeki kategori ve eğitim açılır listelerini (select) doldurur.
     function renderAdminSelects() {
       const catSel = document.getElementById('admin-course-category');
       if (catSel) {
@@ -1740,12 +1998,16 @@
       const tSel = document.getElementById('filter-track-course');
 
       if (lSel) {
+        const prev = lSel.value;
         lSel.innerHTML = courseOpts;
-        if (courses[0]) loadAdminCourseLessons(courses[0].id);
+        if (prev && courses.some(c => String(c.id) === String(prev))) lSel.value = prev;
+        if (lSel.value) loadAdminCourseLessons(lSel.value);
       }
       if (qSel) {
+        const prev = qSel.value;
         qSel.innerHTML = courseOpts;
-        if (courses[0]) loadAdminCourseQuestions(courses[0].id);
+        if (prev && courses.some(c => String(c.id) === String(prev))) qSel.value = prev;
+        if (qSel.value) loadAdminCourseQuestions(qSel.value);
       }
       if (tSel) {
         const curVal = tSel.value || 'ALL';
@@ -1754,14 +2016,16 @@
       }
     }
 
+    // --- 1. REKLAM YÖNETİMİ ---
     async function addAdForAdmin(e) {
       e.preventDefault();
       if (!sb) return;
-      await sb.from('ads').insert({
+      const { error } = await sb.from('ads').insert({
         title: document.getElementById('admin-ad-title').value.trim(),
         image_url: document.getElementById('admin-ad-image').value.trim() || null,
         target_url: document.getElementById('admin-ad-url').value.trim() || null
       });
+      if (error) return showToast(`Reklam eklenemedi: ${error.message}`, true);
       e.target.reset();
       await bootstrapAppData();
       await loadAdminAll();
@@ -1773,6 +2037,7 @@
       await sb.from('ads').delete().eq('id', id);
       await bootstrapAppData();
       await loadAdminAll();
+      showToast('Reklam silindi.');
     }
 
     function renderAdminAds() {
@@ -1786,40 +2051,51 @@
       `).join('');
     }
 
+    // --- 2 & 5. T.C. / SİCİL EKLEME ONAYLAMA & İZİNLİ LİSTE YÖNETİMİ (TEKLİ + 100+ TOPLU) ---
     async function addAllowedStudent(e) {
       e.preventDefault();
-      if (!sb) return;
-      await sb.from('allowed_students').upsert({
-        user_type: document.getElementById('allow-type').value,
-        sicil_no: normalizeSicil(document.getElementById('allow-sicil').value),
-        full_name: document.getElementById('allow-name').value.trim(),
-        rank: document.getElementById('allow-rank').value.trim()
-      }, { onConflict: 'sicil_no' });
+      if (!sb) return showToast('Veritabanı bağlantısı kurulmamış.', true);
+      const userType = document.getElementById('allow-type').value;
+      const sicilNo = normalizeSicil(document.getElementById('allow-sicil').value);
+      const fullName = document.getElementById('allow-name').value.trim();
+      const rank = document.getElementById('allow-rank').value.trim() || null;
+
+      if (!sicilNo || !fullName) return showToast('T.C. / Sicil ve Ad Soyad zorunludur.', true);
+
+      const { error } = await sb.from('allowed_students').upsert(
+        { user_type: userType, sicil_no: sicilNo, full_name: fullName, rank, is_active: true },
+        { onConflict: 'sicil_no' }
+      );
+      if (error) return showToast(`Kayıt eklenemedi: ${error.message}`, true);
+
       e.target.reset();
       await loadAdminAll();
-      showToast('İzin listesine eklendi.');
+      showToast(`${sicilNo} onaylandı ve izin listesine eklendi.`);
     }
 
     async function bulkAddAllowedStudents() {
-      if (!sb) return;
+      if (!sb) return showToast('Veritabanı bağlantısı kurulmamış.', true);
       const raw = document.getElementById('bulk-allow-textarea').value || '';
       const rows = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(line => {
         const p = line.split(/[;,\t|]/).map(x => x.trim());
+        const sicilNo = normalizeSicil(p[0]);
         return {
-          sicil_no: normalizeSicil(p[0]),
+          sicil_no: sicilNo,
           full_name: p[1] || 'Katılımcı',
-          rank: p[2] || '',
-          user_type: p[3] === 'civil' ? 'civil' : 'corporate'
+          rank: p[2] || null,
+          user_type: p[3] === 'civil' || isValidTcKimlik(sicilNo) ? 'civil' : 'corporate',
+          is_active: true
         };
       }).filter(r => r.sicil_no);
 
-      if (!rows.length) return showToast('Satır bulunamadı.', true);
+      if (!rows.length) return showToast('Eklenecek satır bulunamadı.', true);
       for (let i = 0; i < rows.length; i += 100) {
-        await sb.from('allowed_students').upsert(rows.slice(i, i + 100), { onConflict: 'sicil_no' });
+        const { error } = await sb.from('allowed_students').upsert(rows.slice(i, i + 100), { onConflict: 'sicil_no' });
+        if (error) return showToast(`Toplu aktarım hatası: ${error.message}`, true);
       }
       document.getElementById('bulk-allow-textarea').value = '';
       await loadAdminAll();
-      showToast(`${rows.length} kayıt eklendi.`);
+      showToast(`${rows.length} kayıt başarıyla onaylandı ve eklendi.`);
     }
 
     function exportAllowedStudentsTxt() {
@@ -1837,33 +2113,54 @@
       if (!sb) return;
       await sb.from('allowed_students').delete().eq('id', id);
       await loadAdminAll();
+      showToast('Kayıt izin listesinden silindi.');
     }
 
     function renderAdminAllowed() {
       const box = document.getElementById('admin-allowed-list');
       if (!box) return;
-      box.innerHTML = allowedList.map(a => `
+      const q = normalizeSicil(document.getElementById('filter-allow-search')?.value || '');
+      const list = q
+        ? allowedList.filter(a => normalizeSicil(a.sicil_no).includes(q) || normalizeSicil(a.full_name).includes(q))
+        : allowedList;
+
+      box.innerHTML = list.map(a => `
         <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs">
-          <span><strong class="font-mono">${escapeHtml(a.sicil_no)}</strong> — ${escapeHtml((a.rank ? a.rank + ' ' : '') + a.full_name)}</span>
+          <span>
+            <strong class="font-mono">${escapeHtml(a.sicil_no)}</strong> —
+            ${escapeHtml((a.rank ? a.rank + ' ' : '') + a.full_name)}
+            <span class="text-slate-400">(${a.user_type === 'civil' ? 'Sivil/T.C.' : 'Kurumsal/Sicil'})</span>
+          </span>
           <button type="button" onclick="deleteAllowedStudent('${escapeJs(a.id)}')" class="text-red-700 font-bold">Sil</button>
         </div>
-      `).join('');
+      `).join('') || '<div class="text-xs text-slate-400">İzin listesinde kayıt yok.</div>';
     }
 
+    // --- 3. GELEN KATILIM BAŞVURULARI VE SORULAR ---
     async function approveMessageToAllowlist(msgId) {
       const msg = messagesList.find(m => String(m.id) === String(msgId));
       if (!msg || !sb) return;
       const sicilNo = normalizeSicil(msg.sicil_no);
-      if (!sicilNo) return showToast('Başvuruda T.C./Sicil yok.', true);
-      await sb.from('allowed_students').upsert({
+      if (!sicilNo) return showToast('Başvuruda T.C./Sicil bilgisi yok.', true);
+      const { error } = await sb.from('allowed_students').upsert({
         sicil_no: sicilNo,
         full_name: msg.full_name,
-        rank: msg.rank || '',
-        user_type: isValidTcKimlik(sicilNo) ? 'civil' : 'corporate'
+        rank: msg.rank || null,
+        user_type: isValidTcKimlik(sicilNo) ? 'civil' : 'corporate',
+        is_active: true
       }, { onConflict: 'sicil_no' });
+      if (error) return showToast(`Onay hatası: ${error.message}`, true);
+
       await sb.from('support_messages').update({ status: 'Onaylandı' }).eq('id', msgId);
       await loadAdminAll();
       showToast(`${sicilNo} onaylandı ve izin listesine eklendi.`);
+    }
+
+    async function deleteSupportMessage(msgId) {
+      if (!sb) return;
+      await sb.from('support_messages').delete().eq('id', msgId);
+      await loadAdminAll();
+      showToast('Başvuru / mesaj silindi.');
     }
 
     function renderAdminMessages() {
@@ -1876,22 +2173,28 @@
             <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 font-bold">${escapeHtml(m.status || 'Bekliyor')}</span>
           </div>
           <p class="text-slate-700">${escapeHtml(m.message)}</p>
-          ${m.sicil_no && m.status !== 'Onaylandı'
-            ? `<button type="button" onclick="approveMessageToAllowlist('${escapeJs(m.id)}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Onayla / İzin Listesine Ekle</button>`
-            : ''
-          }
+          <div class="flex gap-2">
+            ${m.sicil_no && m.status !== 'Onaylandı'
+              ? `<button type="button" onclick="approveMessageToAllowlist('${escapeJs(m.id)}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Onayla / İzin Listesine Ekle</button>`
+              : ''
+            }
+            <button type="button" onclick="deleteSupportMessage('${escapeJs(m.id)}')" class="px-3 py-1 rounded-lg bg-red-100 text-red-800 font-bold">Sil</button>
+          </div>
         </div>
-      `).join('') || '<div class="text-xs text-slate-400">Başvuru yok.</div>';
+      `).join('') || '<div class="text-xs text-slate-400">Gelen başvuru veya soru yok.</div>';
     }
 
+    // --- 4. EĞİTİM KATEGORİ EKLEME / SİLME ---
     async function addCategory(e) {
       e.preventDefault();
       const inp = document.getElementById('admin-new-category');
       if (!inp.value.trim() || !sb) return;
-      await sb.from('categories').insert({ name: inp.value.trim() });
+      const { error } = await sb.from('categories').insert({ name: inp.value.trim() });
+      if (error) return showToast(`Kategori eklenemedi: ${error.message}`, true);
       inp.value = '';
       await bootstrapAppData();
       await loadAdminAll();
+      showToast('Kategori eklendi.');
     }
 
     async function deleteCategory(id) {
@@ -1899,6 +2202,7 @@
       await sb.from('categories').delete().eq('id', id);
       await bootstrapAppData();
       await loadAdminAll();
+      showToast('Kategori silindi.');
     }
 
     function renderAdminCategories() {
@@ -1912,6 +2216,7 @@
       `).join('');
     }
 
+    // --- 6. HANGİ EĞİTİME KİM KATILMIŞ (20'ŞERLİ GRUPLAMA, FİLTRELEME & PDF) ---
     function getFilteredTrackingRows() {
       const courseId = document.getElementById('filter-track-course')?.value || 'ALL';
       const status = document.getElementById('filter-track-status')?.value || 'ALL';
@@ -1926,6 +2231,20 @@
         if (q && !normalizeSicil(r.sicil_no).includes(q) && !normalizeSicil(r.full_name).includes(q)) return false;
         return true;
       });
+    }
+
+    async function resetStudentExamAdmin(progressId) {
+      if (!sb) return;
+      await sb.from('user_progress').update({ passed: false, best_score: 0, certificate_no: null, issued_at: null }).eq('id', progressId);
+      await loadAdminAll();
+      showToast('Sınav hakkı sıfırlandı.');
+    }
+
+    async function toggleCertValidityAdmin(progressId, currentValid) {
+      if (!sb) return;
+      await sb.from('user_progress').update({ is_valid: !currentValid }).eq('id', progressId);
+      await loadAdminAll();
+      showToast(!currentValid ? 'Belge tekrar aktif edildi.' : 'Belge iptal edildi.');
     }
 
     function renderAdminTrackingTable() {
@@ -1960,7 +2279,13 @@
           <td class="p-3">${escapeHtml(c?.title || '-')}</td>
           <td class="p-3 text-center font-bold">${doneCount} ders</td>
           <td class="p-3 text-center">${statusLabel}</td>
-          <td class="p-3 font-mono">${escapeHtml(r.certificate_no || '-')}</td>
+          <td class="p-3 space-y-1">
+            <div class="font-mono">${escapeHtml(r.certificate_no || '-')}</div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="resetStudentExamAdmin('${escapeJs(r.id)}')" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px] font-bold">Sınav Sıfırla</button>
+              ${r.certificate_no ? `<button type="button" onclick="toggleCertValidityAdmin('${escapeJs(r.id)}', ${r.is_valid !== false})" class="px-2 py-0.5 rounded ${r.is_valid !== false ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'} text-[11px] font-bold">${r.is_valid !== false ? 'İptal Et' : 'Aktifleştir'}</button>` : ''}
+            </div>
+          </td>
         </tr>`;
       }).join('') || `<tr><td colspan="7" class="p-4 text-center text-xs text-slate-400">Kayıt bulunamadı.</td></tr>`;
 
@@ -1979,25 +2304,28 @@
       const trs = rows.map((r, i) => {
         const c = courses.find(x => String(x.id) === String(r.course_id));
         const doneCount = Array.isArray(r.completed_lessons) ? r.completed_lessons.length : 0;
+        const startDate = r.updated_at ? new Date(r.updated_at).toLocaleDateString('tr-TR') : '-';
         return `<tr>
           <td>${i + 1}</td>
+          <td>${escapeHtml(r.rank || '-')}</td>
+          <td>${escapeHtml(r.full_name)}</td>
           <td>${escapeHtml(r.sicil_no)}</td>
-          <td>${escapeHtml((r.rank ? r.rank + ' ' : '') + r.full_name)}</td>
           <td>${escapeHtml(c?.title || '-')}</td>
-          <td>${doneCount} ders</td>
+          <td>${startDate}</td>
           <td>${r.passed ? 'Belge Aldı' : (doneCount > 0 ? 'Devam Ediyor' : 'Yeni Katılan')}</td>
-          <td>${escapeHtml(r.certificate_no || '-')}</td>
+          <td></td>
         </tr>`;
       }).join('');
 
       win.document.write(`<!doctype html><html><head><title>Msb-Academi Katılım Çizelgesi</title>
-        <style>body{font-family:Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #cbd5e1;padding:7px;font-size:12px;text-align:left}th{background:#f1f5f9}</style>
-        </head><body><h2>Msb-Academi — Katılım ve Belge Çizelgesi</h2><div>Tarih: ${new Date().toLocaleDateString('tr-TR')} • Toplam: ${rows.length}</div>
-        <table><thead><tr><th>#</th><th>Sicil/T.C.</th><th>Ad Soyad</th><th>Eğitim</th><th>Ders</th><th>Durum</th><th>Belge No</th></tr></thead><tbody>${trs}</tbody></table>
+        <style>body{font-family:Arial,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #94a3b8;padding:7px;font-size:12px;text-align:left}th{background:#f1f5f9}</style>
+        </head><body><h2>Msb-Academi — Katılım ve İmza Çizelgesi</h2><div>Tarih: ${new Date().toLocaleDateString('tr-TR')} • Toplam: ${rows.length}</div>
+        <table><thead><tr><th>Sıra No</th><th>Rütbe / Unvan</th><th>İsim Soyisim</th><th>Sicil / T.C.</th><th>Eğitim</th><th>Tarih</th><th>Durum</th><th>İmza</th></tr></thead><tbody>${trs}</tbody></table>
         <script>window.onload=function(){window.print();};<\/script></body></html>`);
       win.document.close();
     }
 
+    // --- 7 & 10. EĞİTİM / SERTİFİKA AYARLARI EKLEME, DÜZENLEME VE SİLME ---
     function resetCourseForm() {
       document.getElementById('admin-course-form')?.reset();
       document.getElementById('admin-course-id').value = '';
@@ -2010,6 +2338,7 @@
       const payload = {
         title: document.getElementById('admin-course-title').value.trim(),
         category: document.getElementById('admin-course-category').value,
+        audience_type: document.getElementById('admin-course-audience').value || 'all',
         certificate_type: document.getElementById('admin-course-doctype').value.trim() || 'Eğitim Sertifikası',
         description: document.getElementById('admin-course-desc').value.trim(),
         cover_image_url: document.getElementById('admin-course-cover').value.trim() || null,
@@ -2022,13 +2351,16 @@
         cert_body_template: document.getElementById('admin-cert-body').value.trim() || null
       };
 
-      if (id) await sb.from('courses').update(payload).eq('id', id);
-      else await sb.from('courses').insert(payload);
+      const { error } = id
+        ? await sb.from('courses').update(payload).eq('id', id)
+        : await sb.from('courses').insert(payload);
+
+      if (error) return showToast(`Eğitim kaydedilemedi: ${error.message}`, true);
 
       resetCourseForm();
       await bootstrapAppData();
       await loadAdminAll();
-      showToast('Eğitim kaydedildi.');
+      showToast('Eğitim ve sertifika ayarları kaydedildi.');
     }
 
     function editCourseAdmin(id) {
@@ -2037,6 +2369,7 @@
       document.getElementById('admin-course-id').value = c.id;
       document.getElementById('admin-course-title').value = c.title || '';
       document.getElementById('admin-course-category').value = c.category || 'Genel';
+      document.getElementById('admin-course-audience').value = c.audience_type || 'all';
       document.getElementById('admin-course-doctype').value = c.certificate_type || 'Eğitim Sertifikası';
       document.getElementById('admin-course-desc').value = c.description || '';
       document.getElementById('admin-course-cover').value = c.cover_image_url || '';
@@ -2047,7 +2380,8 @@
       document.getElementById('admin-cert-heading').value = c.cert_main_title || '';
       document.getElementById('admin-cert-signer').value = c.cert_signer_name || 'Msb-Academi Yönetimi';
       document.getElementById('admin-cert-body').value = c.cert_body_template || '';
-      showToast('Eğitim düzenleme için yüklendi.');
+      document.getElementById('adm-block-7')?.scrollIntoView({ behavior: 'smooth' });
+      showToast('Eğitim düzenleme için 7. bölüme yüklendi.');
     }
 
     async function deleteCourseAdmin(id) {
@@ -2072,43 +2406,46 @@
       `).join('');
     }
 
+    // --- 8 & 10. KURSA DERS EKLEME VE DERS/VİDEO SİLME ---
     async function loadAdminCourseLessons(courseId) {
       const box = document.getElementById('admin-lessons-list');
       if (!box || !sb || !courseId) return;
       const { data } = await sb.from('lessons').select('*').eq('course_id', courseId).order('order_no', { ascending: true });
       box.innerHTML = (data || []).map(l => `
         <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs">
-          <span>${l.order_no}. ${escapeHtml(l.title)} ${l.video_url ? '• Video Var' : ''}</span>
-          <button type="button" onclick="deleteLessonAdmin('${escapeJs(l.id)}', '${escapeJs(courseId)}')" class="text-red-700 font-bold">Sil</button>
+          <span><strong>${l.order_no}.</strong> ${escapeHtml(l.title)} ${l.video_url ? '<span class="text-red-700 font-bold">[YouTube/Video]</span>' : ''}</span>
+          <button type="button" onclick="deleteLessonAdmin('${escapeJs(l.id)}', '${escapeJs(courseId)}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 font-bold">Dersi / Videoyu Sil</button>
         </div>
-      `).join('');
+      `).join('') || '<div class="text-xs text-slate-400">Bu eğitimde kayıtlı ders yok.</div>';
     }
 
     async function addLessonForAdmin(e) {
       e.preventDefault();
       if (!sb) return;
       const courseId = document.getElementById('admin-lesson-course').value;
-      await sb.from('lessons').insert({
+      const { error } = await sb.from('lessons').insert({
         course_id: courseId,
         title: document.getElementById('admin-lesson-title').value.trim(),
         order_no: Number(document.getElementById('admin-lesson-order').value) || 1,
         video_url: document.getElementById('admin-lesson-video').value.trim() || null,
         content: document.getElementById('admin-lesson-content').value.trim()
       });
+      if (error) return showToast(`Ders eklenemedi: ${error.message}`, true);
       document.getElementById('admin-lesson-title').value = '';
       document.getElementById('admin-lesson-video').value = '';
       document.getElementById('admin-lesson-content').value = '';
       await loadAdminCourseLessons(courseId);
-      showToast('Ders eklendi.');
+      showToast('Ders kursa eklendi.');
     }
 
     async function deleteLessonAdmin(id, courseId) {
       if (!sb) return;
       await sb.from('lessons').delete().eq('id', id);
       await loadAdminCourseLessons(courseId);
-      showToast('Ders silindi.');
+      showToast('Ders ve video silindi.');
     }
 
+    // --- 9 & 10. SINAV SORUSU EKLEME, SİLME VE SINAV KAĞIDI PDF ÇIKTISI ---
     async function loadAdminCourseQuestions(courseId) {
       const box = document.getElementById('admin-questions-list');
       if (!box || !sb || !courseId) return;
@@ -2116,17 +2453,17 @@
       window.__adminCourseQuestions = data || [];
       box.innerHTML = (data || []).map((q, idx) => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 text-xs">
-          <span class="truncate"><strong>S${idx + 1}:</strong> ${escapeHtml(q.question)} <strong>[${escapeHtml(q.correct_option)}]</strong></span>
-          <button type="button" onclick="deleteQuestionAdmin('${escapeJs(q.id)}', '${escapeJs(courseId)}')" class="text-red-700 font-bold shrink-0">Sil</button>
+          <span class="truncate"><strong>S${idx + 1}:</strong> ${escapeHtml(q.question)} <strong class="text-emerald-700">[Doğru: ${escapeHtml(q.correct_option)}]</strong></span>
+          <button type="button" onclick="deleteQuestionAdmin('${escapeJs(q.id)}', '${escapeJs(courseId)}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 font-bold shrink-0">Soruyu Sil</button>
         </div>
-      `).join('');
+      `).join('') || '<div class="text-xs text-slate-400">Bu eğitimde sınav sorusu yok.</div>';
     }
 
     async function addQuestionForAdmin(e) {
       e.preventDefault();
       if (!sb) return;
       const courseId = document.getElementById('admin-quiz-course').value;
-      await sb.from('quiz_questions').insert({
+      const { error } = await sb.from('quiz_questions').insert({
         course_id: courseId,
         question: document.getElementById('admin-quiz-question').value.trim(),
         option_a: document.getElementById('admin-quiz-a').value.trim(),
@@ -2135,6 +2472,7 @@
         option_d: document.getElementById('admin-quiz-d').value.trim() || '-',
         correct_option: document.getElementById('admin-quiz-correct').value
       });
+      if (error) return showToast(`Soru eklenemedi: ${error.message}`, true);
       document.getElementById('admin-quiz-question').value = '';
       document.getElementById('admin-quiz-a').value = '';
       document.getElementById('admin-quiz-b').value = '';
@@ -2151,7 +2489,7 @@
       showToast('Soru silindi.');
     }
 
-    function printExamSheetPdf() {
+    function printExamSheetPdf(withAnswerKey = false) {
       const courseId = document.getElementById('admin-quiz-course')?.value;
       const course = courses.find(c => String(c.id) === String(courseId));
       const qs = window.__adminCourseQuestions || [];
@@ -2169,27 +2507,34 @@
         </div>
       `).join('');
 
+      const keyHtml = withAnswerKey
+        ? `<div style="margin-top:24px;padding-top:12px;border-top:2px solid #111;font-size:12px"><strong>CEVAP ANAHTARI:</strong> ${qs.map((q, i) => `${i + 1}-${q.correct_option}`).join(' | ')}</div>`
+        : '';
+
       const win = window.open('', '_blank');
-      win.document.write(`<!doctype html><html><head><title>Sınav Kağıdı</title>
+      win.document.write(`<!doctype html><html><head><title>Msb-Academi Sınav Kağıdı</title>
         <style>body{font-family:Arial,sans-serif;padding:28px;color:#111}.hdr{border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:18px;display:flex;justify-content:space-between}.q-block{margin-bottom:14px;page-break-inside:avoid}.q-title{font-weight:bold;margin-bottom:6px;font-size:13px}.q-opts{padding-left:14px;font-size:12px;line-height:1.6}</style>
         </head><body>
-        <div class="hdr"><div><strong>Msb-Academi</strong><br/>Eğitim: ${escapeHtml(course?.title || '')}</div><div>Ad Soyad: _______________<br/>Sicil / T.C.: ____________<br/>Puan: ______</div></div>
+        <div class="hdr"><div><strong>Msb-Academi — Değerlendirme Sınav Kağıdı</strong><br/>Eğitim: ${escapeHtml(course?.title || '')}</div><div>Ad Soyad: _______________<br/>Sicil / T.C.: ____________<br/>Puan: ______</div></div>
         ${qHtml}
+        ${keyHtml}
         <script>window.onload=function(){window.print();};<\/script></body></html>`);
       win.document.close();
     }
 
+    // --- 11. SSS SORU EKLEME / SİLME ---
     async function addFaq(e) {
       e.preventDefault();
       const qEl = document.getElementById('admin-faq-q');
       const aEl = document.getElementById('admin-faq-a');
       if (!qEl.value.trim() || !aEl.value.trim() || !sb) return;
-      await sb.from('faqs').insert({ question: qEl.value.trim(), answer: aEl.value.trim() });
+      const { error } = await sb.from('faqs').insert({ question: qEl.value.trim(), answer: aEl.value.trim() });
+      if (error) return showToast(`SSS eklenemedi: ${error.message}`, true);
       qEl.value = '';
       aEl.value = '';
       await bootstrapAppData();
       await loadAdminAll();
-      showToast('SSS eklendi.');
+      showToast('SSS sorusu eklendi.');
     }
 
     async function deleteFaq(id) {
@@ -2197,6 +2542,7 @@
       await sb.from('faqs').delete().eq('id', id);
       await bootstrapAppData();
       await loadAdminAll();
+      showToast('SSS sorusu silindi.');
     }
 
     function renderAdminFaqs() {
@@ -2210,14 +2556,16 @@
       `).join('');
     }
 
+    // --- 12. ÖNE ÇIKANLAR İÇERİK EKLEME / SİLME ---
     async function addHighlight(e) {
       e.preventDefault();
       if (!sb) return;
-      await sb.from('highlights').insert({
+      const { error } = await sb.from('highlights').insert({
         title: document.getElementById('admin-hl-title').value.trim(),
         description: document.getElementById('admin-hl-desc').value.trim(),
         image_url: document.getElementById('admin-hl-img').value.trim() || null
       });
+      if (error) return showToast(`Öne çıkan içerik eklenemedi: ${error.message}`, true);
       e.target.reset();
       await bootstrapAppData();
       await loadAdminAll();
@@ -2229,6 +2577,7 @@
       await sb.from('highlights').delete().eq('id', id);
       await bootstrapAppData();
       await loadAdminAll();
+      showToast('Öne çıkan içerik silindi.');
     }
 
     function renderAdminHighlights() {
@@ -2242,9 +2591,9 @@
       `).join('');
     }
 
-    // =========================================================
-    // İLK YÜKLEME
-    // =========================================================
+    // =========================================================================
+    // GRUP J: SAYFA İLK AÇILIŞ (OTOMATİK BAŞLATMA)
+    // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
       refreshStudentUI();
       await bootstrapAppData();
@@ -2259,4 +2608,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
